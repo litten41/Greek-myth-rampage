@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Greek Mythology RPG</title>
+  <style>
+    body {
+      margin: 0;
+      background: radial-gradient(circle at center, #0a0a14 0%, #000 100%);
+      color: white;
+      font-family: 'Trebuchet MS', sans-serif;
+      overflow: hidden;
+      text-align: center;
+    }
+    canvas {
+      display: block;
+      margin: 0 auto;
+      background: linear-gradient(to bottom, #202040, #0a0a14);
+      border: 2px solid #555;
+    }
+    #hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game" width="800" height="500"></canvas>
+  <div id="hud">
+    <div>🏺 Greek Mythology RPG</div>
+    <div>Press <b>WASD</b> to Move • <b>SPACE</b> to Attack • <b>I</b> for Inventory</div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+
+    let player = { x: 400, y: 250, size: 20, color: 'gold', speed: 3, health: 100 };
+    let enemies = [{ x: 100, y: 100, size: 20, color: 'red', health: 40 }];
+    let inventory = ['Sword of Zeus', 'Shield of Athena'];
+    let keys = {};
+
+    document.addEventListener('keydown', e => keys[e.key.toLowerCase()] = true);
+    document.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+
+    function update() {
+      if (keys['w']) player.y -= player.speed;
+      if (keys['s']) player.y += player.speed;
+      if (keys['a']) player.x -= player.speed;
+      if (keys['d']) player.x += player.speed;
+      if (keys[' ']) attack();
+      if (keys['i']) showInventory();
+      draw();
+      requestAnimationFrame(update);
+    }
+
+    function attack() {
+      enemies.forEach(e => {
+        const dist = Math.hypot(player.x - e.x, player.y - e.y);
+        if (dist < 40) e.health -= 10;
+      });
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = player.color;
+      ctx.beginPath();
+      ctx.arc(player.x, player.y, player.size, 0, Math.PI * 2);
+      ctx.fill();
+
+      enemies.forEach(e => {
+        if (e.health > 0) {
+          ctx.fillStyle = e.color;
+          ctx.beginPath();
+          ctx.arc(e.x, e.y, e.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+    }
+
+    function showInventory() {
+      const out = inventory.length ? inventory.join('\\n') : 'Empty';
+      let modal = document.getElementById('invModal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'invModal';
+        Object.assign(modal.style, {
+          position: 'fixed', left: '50%', top: '50%', transform: 'translate(-50%, -50%)',
+          background: 'rgba(6,10,18,0.95)', color: '#fff', padding: '14px', borderRadius: '10px',
+          zIndex: 9999,
